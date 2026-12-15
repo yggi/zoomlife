@@ -1,0 +1,27 @@
+{
+  "name": "quine-tower-poc",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "test": "vitest run",
+    "build": "vite build --outDir dist",
+    "build:sf": "vite build --mode singlefile --outDir dist-sf",
+    "preview": "vite preview --outDir dist",
+    "preview:sf": "vite preview --outDir dist-sf",
+    "probe:inline": "vite build --config vite.mini.config.js",
+    "build:mt": "vite build --mode mainthread --outDir dist-mt",
+    "preview:mt": "vite preview --outDir dist-mt",
+    "build:auto": "vite build --mode auto --outDir dist-auto",
+    "preview:auto": "vite preview --outDir dist-auto",
+    "build:zoom": "vite build --config vite.zoom.config.js",
+    "test:manifest": "node test/gen-manifest.mjs"
+  },
+  "dependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.0",
+    "svelte": "^5.56.8",
+    "vite": "^8.2.1",
+    "vite-plugin-singlefile": "^2.3.3",
+    "vitest": "^4.1.10"
+  }
+}

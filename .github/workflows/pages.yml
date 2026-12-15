@@ -1,0 +1,51 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main, claude/confident-euler-10sd6z]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      # The zoom target is the site root; the worker harness lives at /harness/.
+      # GitHub Pages cannot send COOP/COEP headers, so the harness runs without
+      # SharedArrayBuffer and falls back to transferable ArrayBuffers.
+      - run: npm run build:zoom
+      - run: npx vite build --base ./ --outDir dist
+      - name: Assemble site
+        run: |
+          mkdir -p site
+          cp dist-zoom/zoom.html site/index.html
+          cp -r dist site/harness
+          touch site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
